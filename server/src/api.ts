@@ -208,6 +208,17 @@ Respond with ONLY Sam's dialogue line. No quotation marks, no stage directions, 
       try {
         const { name, color } = req.body;
         const companyConfig = loadCompanyConfig();
+
+        if (!name || name === "") {
+          res.status(404).send({ error: "A name must be provided" });
+          return;
+        }
+
+        if (!color || color === "") {
+          res.status(404).send({ error: "A color must be provided" });
+          return;
+        }
+
         const company = world.createCompany(
           name,
           companyConfig.startingMoney,

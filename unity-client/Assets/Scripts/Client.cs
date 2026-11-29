@@ -89,24 +89,36 @@ public class Client : MonoBehaviour
             StartCoroutine(RefreshWorldState(.4f));
             StartCoroutine(RefreshMarketplaceState());
 
+            Debug.Log("Companies: "+response);
+
             var companiesResult = JsonConvert.DeserializeObject<List<CompanyDTO>>(response);
             if (companiesResult != null)
             {
                 CompanyDTOs = companiesResult;
             }
 
-            ActiveCompanyId = CompanyDTOs.FirstOrDefault(c => c.Name == "NadoCo Logistics")?.Id;
+            ActiveCompanyId = CompanyDTOs.FirstOrDefault(c => !c.IsLiquidated)?.Id;
 
             var activeCompany = CompanyDTOs.FirstOrDefault(c => c.Id == ActiveCompanyId);
-            
-            if(activeCompany != null)
-            {
-                Debug.Log("initial company info="+JsonConvert.SerializeObject(activeCompany));
-            }
 
             if(activeCompany != null && activeCompany.IsLiquidated)
             {
                 PopupController.ShowPrompt("Liquidation", $"While you were offline, {activeCompany.Name} was liquidated, so you can no longer play as this company. You may select another company to continue playing.");
+            }
+            else if(activeCompany == null)
+            {
+                Debug.LogWarning("Client Start: Unable to find a suitable company to select. Player should create a new company to start playing");
+                PopupController.ShowPrompt("Welcome to LogiSim!", "In order to play, you'll need to create a company.",new List<UIItemAction>()
+                {
+                    new UIItemAction()
+                    {
+                        Name = "Start A Company",
+                        Callback = (id) =>
+                        {
+                            createCompanyPopup.Open();
+                        }
+                    }
+                });
             }
         });
         
