@@ -90,7 +90,12 @@ public class CreateCompanyPopup : BaseWindow<CreateCompanyPopup>
                         OnCreateCompanySucceeded?.Invoke(newCompany);
 
                         Debug.Log("NEW COMPANY="+response);
-                    });
+                    },JsonConvert.SerializeObject(new 
+            { 
+                name = inputField.text, 
+                color = "31m"
+            }));
+            Close();
                 }
             } ,new UIItemAction(){
                 Name = "Cancel",
